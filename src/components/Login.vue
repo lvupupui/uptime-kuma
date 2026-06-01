@@ -1,8 +1,8 @@
 <template>
     <div class="form-container">
         <div class="form">
-            <form @submit.prevent="submit">
-                <h1 class="h3 mb-3 fw-normal" />
+            <form @submit.prevent="submit" aria-label="Login form">
+                <h1 class="h3 mb-3 fw-normal">{{ $t("Login") }}</h1>
 
                 <div v-if="!tokenRequired" class="form-floating">
                     <input
@@ -113,7 +113,13 @@ export default {
         submit() {
             this.processing = true;
 
+            // Reset processing after 30s timeout to prevent stuck disabled button
+            this._submitTimeout = setTimeout(() => {
+                this.processing = false;
+            }, 30000);
+
             this.$root.login(this.username, this.password, this.token, (res) => {
+                clearTimeout(this._submitTimeout);
                 this.processing = false;
 
                 if (res.tokenRequired) {
